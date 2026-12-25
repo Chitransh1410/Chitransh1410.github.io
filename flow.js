@@ -6,7 +6,7 @@
     // A pause by the visitor is respected: the page does not start that video again.
     v.addEventListener('pause',function(){if(!v._auto&&!v.ended){v._held=true}v._auto=false})});
   // Controls sit under the video so they never cover the captions.
-  vids.forEach(function(v){var c=v.parentNode.querySelector('.ctl'),b=c.querySelector('.pp'),r=c.querySelector('input'),f=c.querySelector('.fs');
+  vids.forEach(function(v){var c=(v.closest('.tv')||v.parentNode).querySelector('.ctl'),b=c.querySelector('.pp'),r=c.querySelector('input'),f=c.querySelector('.fs');
     v.controls=false;c.hidden=false;
     function flip(){if(v.paused){v._held=false;v.play().catch(function(){})}else{v.pause()}}
     b.onclick=flip;v.onclick=flip;
@@ -55,6 +55,13 @@
       if(k<1&&!off){requestAnimationFrame(step)}else{ev.forEach(function(n){removeEventListener(n,stop)});if(done){done()}}})(t0)};
   document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var t=document.querySelector(a.getAttribute('href'));if(!t){return}e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));
     glideTo(t.getBoundingClientRect().top+scrollY-(t.id==='team'?0:66),function(){t.setAttribute('tabindex','-1');t.focus({preventScroll:true})})})});
+  // Home: the list beside the screen changes the video, and the next one starts when one ends.
+  var scr=document.getElementById('screen');
+  if(scr){var sv=scr.querySelector('video'),src=sv.querySelector('source'),ch=[].slice.call(scr.querySelectorAll('.chan button')),on=0,
+      pickCh=function(i,play){on=i;ch.forEach(function(b,j){b.setAttribute('aria-pressed',j===i)});sv.style.opacity=.15;
+        setTimeout(function(){var k=ch[i].dataset.k;sv.poster='media/analyst/'+k+'.jpg';src.src='media/analyst/'+k+'.mp4';sv.setAttribute('aria-label',ch[i].innerText.replace(/\n+/g,': '));sv.load();sv.style.opacity=1;if(play){sv._held=false;sv.play().catch(function(){})}},still?0:260)};
+    ch.forEach(function(b,i){b.addEventListener('click',function(){pickCh(i,true)})});
+    sv.addEventListener('ended',function(){if(!still){setTimeout(function(){if(sv.ended){pickCh((on+1)%ch.length,true)}},1200)}})}
   // Work page: cards lean towards the pointer.
   if(!still&&matchMedia('(hover: hover)').matches){document.querySelectorAll('.list article,.lean').forEach(function(a){
     a.addEventListener('pointermove',function(e){var r=a.getBoundingClientRect();a.style.transform='rotateY('+((e.clientX-r.left)/r.width-.5)*7+'deg) rotateX('+(.5-(e.clientY-r.top)/r.height)*6+'deg)'});
