@@ -48,8 +48,15 @@
       setInterval(function(){if(seen&&!held&&!document.hidden){pick((cur+1)%tools.length)}},4200)}
     function tick(now){if(!seen){return}var k=(now/2400)%1;dots.forEach(function(d){var f=d.o?k*2-1:k*2,show=f>=0&&f<=1;d.c.style.display=show?'':'none';if(show){var q=d.p.getPointAtLength(f*d.L);d.c.setAttribute('cx',q.x);d.c.setAttribute('cy',q.y)}});requestAnimationFrame(tick)}
   }
+  // Links inside the page glide instead of jumping. Any wheel, touch or key press hands control back.
+  window.glideTo=function(y,done){var from=scrollY,d=y-from,ms=still?0:Math.min(1500,650+Math.abs(d)*.22),t0=performance.now(),off=false,ev=['wheel','touchstart','keydown'];
+    function stop(){off=true}ev.forEach(function(n){addEventListener(n,stop,{passive:true})});
+    (function step(n){var k=ms?Math.min(1,Math.max(0,(n-t0)/ms)):1,e=k<.5?8*k*k*k*k:1-Math.pow(-2*k+2,4)/2;if(!off){scrollTo(0,from+d*e)}
+      if(k<1&&!off){requestAnimationFrame(step)}else{ev.forEach(function(n){removeEventListener(n,stop)});if(done){done()}}})(t0)};
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var t=document.querySelector(a.getAttribute('href'));if(!t){return}e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));
+    glideTo(t.getBoundingClientRect().top+scrollY-(t.id==='team'?0:66),function(){t.setAttribute('tabindex','-1');t.focus({preventScroll:true})})})});
   // Work page: cards lean towards the pointer.
-  if(!still&&matchMedia('(hover: hover)').matches){document.querySelectorAll('.list article').forEach(function(a){
+  if(!still&&matchMedia('(hover: hover)').matches){document.querySelectorAll('.list article,.lean').forEach(function(a){
     a.addEventListener('pointermove',function(e){var r=a.getBoundingClientRect();a.style.transform='rotateY('+((e.clientX-r.left)/r.width-.5)*7+'deg) rotateX('+(.5-(e.clientY-r.top)/r.height)*6+'deg)'});
     a.addEventListener('pointerleave',function(){a.style.transform=''})})}
   var d=document.getElementById('cert');
